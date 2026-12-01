@@ -100,6 +100,34 @@ return {
 				},
 			},
 		})
+		vim.lsp.config("dexter", {
+			cmd = function(dispatchers, config)
+				-- Dexter defaults to Neovim's cwd instead of the LSP workspace root.
+				return vim.lsp.rpc.start({ "dexter", "lsp", config.root_dir }, dispatchers, {
+					cwd = config.root_dir,
+					env = config.cmd_env,
+					detached = config.detached,
+				})
+			end,
+			filetypes = { "elixir", "eelixir", "heex" },
+			root_dir = function(bufnr, on_dir)
+				local root = vim.fs.root(bufnr, {
+					-- Match the directory so the root is its parent, not .dexter itself.
+					function(name, path)
+						return name == ".dexter"
+							and vim.uv.fs_stat(vim.fs.joinpath(path, name, "dexter.db")) ~= nil
+					end,
+					".dexter.db",
+					".git",
+					"mix.exs",
+				})
+				on_dir(root or vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr)) or vim.uv.cwd())
+			end,
+			init_options = {
+				followDelegates = true,
+			},
+		})
+		vim.lsp.enable("dexter")
 		vim.lsp.config("jinja_lsp", {
 			capabilities = capabilities,
 			filetypes = {"jinja", "cpp.jinja"},

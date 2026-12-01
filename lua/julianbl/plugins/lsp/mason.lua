@@ -31,6 +31,7 @@ return {
 				"css_variables",
 				"jinja_lsp",
 				"templ",
+				"dexter",
 			},
 			automatic_installation = true,
 			automatic_enable = true,
