@@ -100,6 +100,14 @@ return {
 				},
 			},
 		})
+		local dexter_env
+		if vim.fn.executable("mix") == 0 and vim.fn.executable("/opt/homebrew/bin/mix") == 1 then
+			dexter_env = { PATH = (vim.env.PATH or "") .. ":/opt/homebrew/bin" }
+		end
+		local dexter_stdlib = vim.fn.expand("~/.local/share/dexter-elixir-src/lib")
+		if vim.fn.filereadable(dexter_stdlib .. "/elixir/lib/enum.ex") == 0 then
+			dexter_stdlib = nil
+		end
 		vim.lsp.config("dexter", {
 			cmd = function(dispatchers, config)
 				-- Dexter defaults to Neovim's cwd instead of the LSP workspace root.
@@ -109,6 +117,7 @@ return {
 					detached = config.detached,
 				})
 			end,
+			cmd_env = dexter_env,
 			filetypes = { "elixir", "eelixir", "heex" },
 			root_dir = function(bufnr, on_dir)
 				local root = vim.fs.root(bufnr, {
@@ -125,6 +134,8 @@ return {
 			end,
 			init_options = {
 				followDelegates = true,
+				-- Sparse source checkout: Homebrew omits sources, and Dexter must use its mix.
+				stdlibPath = dexter_stdlib,
 			},
 		})
 		vim.lsp.enable("dexter")
