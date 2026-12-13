@@ -43,7 +43,7 @@ vim.o.mouse = ""
 
 vim.api.nvim_create_augroup("AutoFormat", {})
 vim.api.nvim_create_autocmd(
-	"BufWritePost",
+	"BufWritePre",
 	{
 		pattern = "*.go",
 		group = "AutoFormat",
@@ -56,7 +56,7 @@ vim.api.nvim_create_autocmd(
 	}
 )
 vim.api.nvim_create_autocmd(
-	"BufWritePost",
+	"BufWritePre",
 	{
 		group = "AutoFormat",
 		callback = function()
