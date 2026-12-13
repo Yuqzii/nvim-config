@@ -32,6 +32,7 @@ return {
 				"jinja_lsp",
 				"templ",
 				"dexter",
+				"ruff",
 			},
 			automatic_installation = true,
 			automatic_enable = true,
