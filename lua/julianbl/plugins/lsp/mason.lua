@@ -33,6 +33,7 @@ return {
 				"templ",
 				"dexter",
 				"ruff",
+				"roslyn_ls",
 			},
 			automatic_installation = true,
 			automatic_enable = true,
