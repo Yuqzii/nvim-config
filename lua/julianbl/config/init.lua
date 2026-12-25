@@ -47,11 +47,21 @@ vim.api.nvim_create_autocmd(
 	{
 		pattern = "*.go",
 		group = "AutoFormat",
-		callback = function()
-			local save = vim.fn.winsaveview()
-			vim.cmd("silent !gofmt -w -s ./")
-			vim.cmd("edit")
-			vim.fn.winrestview(save)
+		callback = function(ev)
+			local lines = vim.api.nvim_buf_get_lines(ev.buf, 0, -1, false)
+			local result = vim.system(
+				{ "gofmt", "-s" },
+				{ stdin = table.concat(lines, "\n") .. "\n" }
+			):wait()
+			if result.code ~= 0 then
+				return
+			end
+			local formatted = vim.split((result.stdout:gsub("\n$", "")), "\n")
+			if not vim.deep_equal(lines, formatted) then
+				local save = vim.fn.winsaveview()
+				vim.api.nvim_buf_set_lines(ev.buf, 0, -1, false, formatted)
+				vim.fn.winrestview(save)
+			end
 		end,
 	}
 )
